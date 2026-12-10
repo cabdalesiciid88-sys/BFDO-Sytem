@@ -3,6 +3,7 @@ import {
   CAN_CREATE_ACTIVITY,
   CAN_CREATE_PROJECT,
   CAN_CREATE_TASK,
+  CAN_MANAGE_INQUIRIES,
   CAN_MANAGE_SETTINGS,
   CAN_MANAGE_USERS,
   CAN_RECORD_MEETINGS,
@@ -81,6 +82,10 @@ describe("docs/permissions.md matrix, as enforced by lib/permissions/roles.ts", 
 
   it("Manage system settings: Admin only", () => {
     expectExactRoles(CAN_MANAGE_SETTINGS, ["SYSTEM_ADMIN"]);
+  });
+
+  it("Handle public website inquiries: Admin, Leadership, Coordinator", () => {
+    expectExactRoles(CAN_MANAGE_INQUIRIES, ["SYSTEM_ADMIN", "LEADERSHIP", "COORDINATOR"]);
   });
 
   it("Org-wide view access: Admin, Leadership only", () => {

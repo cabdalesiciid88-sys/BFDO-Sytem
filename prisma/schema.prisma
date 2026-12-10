@@ -31,7 +31,31 @@ enum Role {
 enum UserStatus {
   INVITED
   ACTIVE
+  /// Shown as "Suspended" in the UI: temporarily blocked, sessions revoked.
   DEACTIVATED
+  /// Former member. Cannot sign in; record and history kept permanently.
+  ARCHIVED
+}
+
+/// How a person contributes to BFDO. One permanent identity per person:
+/// changing category never creates a new account (see member_history).
+enum MemberCategory {
+  FULL_TIME_STAFF
+  PART_TIME_STAFF
+  VOLUNTEER
+  INTERN
+  CONSULTANT
+  TEMPORARY_PROJECT_WORKER
+}
+
+enum MemberChangeType {
+  JOINED
+  CATEGORY
+  POSITION
+  DEPARTMENT
+  SUPERVISOR
+  ROLE
+  STATUS
 }
 
 enum ProjectMemberRole {
@@ -103,8 +127,14 @@ enum NotificationType {
 // Identity & access
 // ---------------------------------------------------------------------------
 
+/// The single, unified identity for every person who contributes to BFDO —
+/// staff, volunteers, interns, consultants and temporary workers alike.
 model User {
   id           String     @id @default(uuid())
+  /// Permanent sequence number, allocated from id_sequences (never reused).
+  memberNumber Int        @unique
+  /// Human-facing organizational ID derived from memberNumber, e.g. BFDO-001.
+  bfdoId       String     @unique
   email        String     @unique
   passwordHash String
   fullName     String
@@ -113,12 +143,29 @@ model User {
   avatarPath   String?
   phone        String?
 
+  location     String?
+  category     MemberCategory?
+  joinedAt     DateTime?
+  archivedAt   DateTime?
+
   departmentId String?
   department   Department? @relation(fields: [departmentId], references: [id])
+
+  positionId String?
+  position   Position? @relation(fields: [positionId], references: [id])
+
+  supervisorId String?
+  supervisor   User?   @relation("Supervision", fields: [supervisorId], references: [id], onDelete: SetNull)
+  supervisees  User[]  @relation("Supervision")
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   lastLoginAt DateTime?
+
+  profile               MemberProfile?
+  memberHistory         MemberHistory[] @relation("MemberHistorySubject")
+  recordedMemberHistory MemberHistory[] @relation("MemberHistoryActor")
+  assignedInquiries     Inquiry[]       @relation("InquiryAssignee")
 
   sessions            Session[]
   passwordResetTokens PasswordResetToken[]
@@ -143,7 +190,84 @@ model User {
 
   @@index([role])
   @@index([status])
+  @@index([category])
+  @@index([positionId])
+  @@index([supervisorId])
   @@map("users")
+}
+
+/// Extended and partly sensitive member details, 1:1 with users. Emergency
+/// contact is only shown to member managers and the member themself;
+/// adminNotes only to member managers.
+model MemberProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  skills           String? @db.Text
+  qualifications   String? @db.Text
+  areasOfInterest  String? @db.Text
+  responsibilities String? @db.Text
+
+  emergencyContactName         String?
+  emergencyContactPhone        String?
+  emergencyContactRelationship String?
+
+  adminNotes String? @db.Text
+
+  updatedAt DateTime @updatedAt
+
+  @@map("member_profiles")
+}
+
+/// Append-only record of how a member's place in the organization changed
+/// over time. fromValue/toValue hold display text captured at the time, so
+/// history still reads correctly after a department or position is renamed.
+model MemberHistory {
+  id         String           @id @default(uuid())
+  userId     String
+  user       User             @relation("MemberHistorySubject", fields: [userId], references: [id], onDelete: Cascade)
+  changeType MemberChangeType
+  fromValue  String?
+  toValue    String?
+  note       String?          @db.Text
+
+  changedById String?
+  changedBy   User?    @relation("MemberHistoryActor", fields: [changedById], references: [id], onDelete: SetNull)
+  effectiveAt DateTime @default(now())
+
+  @@index([userId, effectiveAt])
+  @@map("member_history")
+}
+
+/// Concurrency-safe counters, one row per sequence (e.g. "member"). A row is
+/// incremented with a single locking upsert inside a transaction, so two
+/// simultaneous registrations can never get the same number, and the value
+/// only ever goes up, so numbers are never reused. See lib/members/bfdo-id.ts.
+model IdSequence {
+  name      String @id
+  lastValue Int    @default(0)
+
+  @@map("id_sequences")
+}
+
+model Position {
+  id          String  @id @default(uuid())
+  title       String
+  description String? @db.Text
+  isActive    Boolean @default(true)
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users User[]
+
+  @@unique([departmentId, title])
+  @@index([isActive])
+  @@map("positions")
 }
 
 model Department {
@@ -153,7 +277,8 @@ model Department {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  users User[]
+  users     User[]
+  positions Position[]
 
   @@map("departments")
 }
@@ -580,4 +705,52 @@ model Notification {
 
   @@index([userId, isRead])
   @@map("notifications")
+}
+
+// ---------------------------------------------------------------------------
+// Public website: inquiries (first piece of the CRM)
+// ---------------------------------------------------------------------------
+
+enum InquiryType {
+  GENERAL
+  VOLUNTEER
+  PARTNERSHIP
+  COLLABORATION
+  PROGRAM
+}
+
+enum InquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESPONDED
+  CLOSED
+}
+
+/// A message submitted through a public website form (contact, volunteer
+/// interest, partnership, collaboration, program question). Unreviewed
+/// public input: it never creates an account or member record by itself.
+model Inquiry {
+  id           String      @id @default(uuid())
+  type         InquiryType
+  fullName     String
+  email        String
+  phone        String?
+  organization String?
+  programArea  String?
+  message      String      @db.Text
+
+  status        InquiryStatus @default(NEW)
+  assignedToId  String?
+  assignedTo    User?         @relation("InquiryAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  internalNotes String?       @db.Text
+
+  /// SHA-256 of the submitter IP, kept only to spot abuse; never the raw IP.
+  ipHash      String?
+  submittedAt DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status])
+  @@index([type])
+  @@index([submittedAt])
+  @@map("inquiries")
 }

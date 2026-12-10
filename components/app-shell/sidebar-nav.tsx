@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import {
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -33,7 +32,6 @@ export function SidebarNav({ items }: { items: RenderedNavItem[] }) {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel>Main</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu>
           {items.map((item) => {
@@ -44,6 +42,7 @@ export function SidebarNav({ items }: { items: RenderedNavItem[] }) {
                   render={<Link href={item.href} />}
                   tooltip={item.label}
                   isActive={isActive}
+                  className="h-10 rounded-xl px-3 text-sm font-medium [&_svg]:size-[18px]"
                 >
                   {item.icon}
                   <span>{item.label}</span>

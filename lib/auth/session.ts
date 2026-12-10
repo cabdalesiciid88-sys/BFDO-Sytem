@@ -20,7 +20,7 @@ function hashToken(rawToken: string): string {
 
 export type SessionUser = Pick<
   User,
-  "id" | "email" | "fullName" | "role" | "status" | "avatarPath"
+  "id" | "email" | "fullName" | "role" | "status" | "avatarPath" | "bfdoId"
 >;
 
 /**
@@ -69,6 +69,7 @@ export async function validateSessionToken(
           role: true,
           status: true,
           avatarPath: true,
+          bfdoId: true,
         },
       },
     },

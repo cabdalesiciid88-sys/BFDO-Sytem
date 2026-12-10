@@ -11,11 +11,35 @@ mutation history matters.
 
 ## Identity & access
 
-- **users** — one row per person. `role` is the global role (see
-  `docs/permissions.md`); `status` is `INVITED` / `ACTIVE` / `DEACTIVATED`.
-  Passwords are never stored in plaintext — only `passwordHash` (bcrypt).
-- **departments** — optional grouping of users, for organizational context
-  (not a permission boundary).
+- **users** — the single, unified member identity: one row per person,
+  whether staff, volunteer, intern, consultant or temporary worker. Never a
+  second account for the same person; a volunteer who becomes staff just
+  changes `category`.
+  - `memberNumber` / `bfdoId` — permanent organizational ID (`BFDO-001`,
+    `BFDO-041`, … `BFDO-1000`). Allocated from `id_sequences` inside the
+    creating transaction; both columns are UNIQUE; never reused or changed.
+    Created only through `lib/members/create-member.ts`.
+  - `category` — Full-time/Part-time Staff, Volunteer, Intern, Consultant,
+    Temporary Project Worker (nullable: existing accounts start "Not set").
+  - `positionId`, `departmentId`, `supervisorId` (self-reference; loops are
+    rejected), `location`, `joinedAt`.
+  - `role` is the global *access* role (see `docs/permissions.md`) —
+    separate from category and position.
+  - `status`: `INVITED` / `ACTIVE` / `DEACTIVATED` (shown as "Suspended") /
+    `ARCHIVED` (former member; `archivedAt` set). Only ACTIVE can sign in.
+  - Passwords are never stored in plaintext — only `passwordHash` (bcrypt).
+- **member_profiles** — 1:1 with users: skills, qualifications, areas of
+  interest, responsibilities, emergency contact (private), and
+  `adminNotes` (never shown to the member).
+- **member_history** — append-only timeline of changes to a member's
+  category, position, department, supervisor, role and status, plus the
+  JOINED entry. Stores display text at the time, so renames don't rewrite
+  history.
+- **id_sequences** — concurrency-safe counters (row `member`).
+- **departments** — configurable from `/organization` (create, rename,
+  delete when empty). Not a permission boundary.
+- **positions** — job titles, optionally per department; retired rather
+  than deleted so members who hold one keep it.
 - **sessions** — one row per live login. Stores only a hash of the session
   token (the raw token is the httpOnly cookie value). Deleting a user's rows
   here logs them out everywhere, immediately.

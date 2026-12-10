@@ -8,6 +8,7 @@
 import "./env";
 import { prisma } from "../lib/db/client";
 import { hashPassword } from "../lib/auth/password";
+import { createMember } from "../lib/members/create-member";
 
 export const E2E_ADMIN = { email: "e2e-admin@bfdo.test", password: "E2eAdminPassword123!" };
 export const E2E_TEAM_MEMBER = {
@@ -17,11 +18,12 @@ export const E2E_TEAM_MEMBER = {
 
 async function upsertUser(email: string, password: string, role: "SYSTEM_ADMIN" | "TEAM_MEMBER") {
   const passwordHash = await hashPassword(password);
-  await prisma.user.upsert({
-    where: { email },
-    update: { passwordHash, role, status: "ACTIVE" },
-    create: { email, passwordHash, fullName: `E2E ${role}`, role, status: "ACTIVE" },
-  });
+  const existing = await prisma.user.findUnique({ where: { email } });
+  if (existing) {
+    await prisma.user.update({ where: { email }, data: { passwordHash, role, status: "ACTIVE" } });
+  } else {
+    await createMember({ email, passwordHash, fullName: `E2E ${role}`, role, status: "ACTIVE" });
+  }
 }
 
 export default async function globalSetup() {

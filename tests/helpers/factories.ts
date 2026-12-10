@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/client";
 import { hashPassword } from "@/lib/auth/password";
+import { createMember } from "@/lib/members/create-member";
 import type { Role, UserStatus } from "@prisma/client";
 
 let counter = 0;
@@ -17,15 +18,13 @@ export async function createTestUser(overrides: {
   email?: string;
 } = {}) {
   const password = overrides.password ?? "TestPassword123!";
-  return prisma.user.create({
-    data: {
+  return createMember({
       email: overrides.email ?? `test-${uniqueSuffix()}@example.test`,
       fullName: "Test User",
       passwordHash: await hashPassword(password),
       role: overrides.role ?? "TEAM_MEMBER",
       status: overrides.status ?? "ACTIVE",
-    },
-  });
+    });
 }
 
 export async function createTestProject(managerId: string) {

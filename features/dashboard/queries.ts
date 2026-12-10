@@ -117,3 +117,20 @@ export async function getTeamPreview(limit = 5) {
     take: limit,
   });
 }
+
+/** The signed-in member's own open tasks, soonest deadline first. */
+export async function getMyNextTasks(userId: string, take = 3) {
+  return prisma.task.findMany({
+    where: { assigneeId: userId, status: { not: "COMPLETED" } },
+    orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { createdAt: "desc" }],
+    take,
+    select: {
+      id: true,
+      title: true,
+      status: true,
+      priority: true,
+      dueDate: true,
+      project: { select: { title: true } },
+    },
+  });
+}

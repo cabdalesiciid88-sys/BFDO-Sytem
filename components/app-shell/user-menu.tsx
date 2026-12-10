@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { LogOut, Settings } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -12,15 +13,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { logout } from "@/features/auth/actions";
+import { ROLE_LABELS } from "@/lib/members/labels";
 import type { SessionUser } from "@/lib/auth/session";
-
-const ROLE_LABELS: Record<SessionUser["role"], string> = {
-  SYSTEM_ADMIN: "System Administrator",
-  LEADERSHIP: "Organization Leadership",
-  PROJECT_MANAGER: "Project Manager",
-  COORDINATOR: "Coordinator",
-  TEAM_MEMBER: "Team Member",
-};
 
 function initials(fullName: string): string {
   return fullName
@@ -31,27 +25,40 @@ function initials(fullName: string): string {
     .join("");
 }
 
+/** Profile card at the bottom of the sidebar; opens account actions. */
 export function UserMenu({ user }: { user: SessionUser }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="flex items-center gap-2 rounded-md p-1.5 text-left hover:bg-accent">
-        <Avatar className="size-8">
-          <AvatarFallback>{initials(user.fullName)}</AvatarFallback>
+      <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-2xl border border-sidebar-border bg-white p-2.5 text-left transition-colors hover:bg-sidebar-accent/60">
+        <Avatar className="size-10">
+          <AvatarFallback className="bg-gradient-to-br from-primary/20 to-accent font-semibold text-accent-foreground">
+            {initials(user.fullName)}
+          </AvatarFallback>
         </Avatar>
-        <span className="hidden text-sm font-medium sm:inline">{user.fullName}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold">{user.fullName}</span>
+          <span className="block truncate text-xs text-muted-foreground">{ROLE_LABELS[user.role]}</span>
+        </span>
+        <Settings className="size-4 shrink-0 text-muted-foreground" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" side="top" className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel>
             <div className="flex flex-col">
               <span className="font-medium">{user.fullName}</span>
               <span className="text-xs font-normal text-muted-foreground">
-                {ROLE_LABELS[user.role]}
+                {user.bfdoId} · {ROLE_LABELS[user.role]}
               </span>
             </div>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        {user.role === "SYSTEM_ADMIN" ? (
+          <DropdownMenuItem render={<Link href="/settings" />}>
+            <Settings />
+            Settings
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuItem variant="destructive" onClick={() => void logout()}>
           <LogOut />
           Sign out
