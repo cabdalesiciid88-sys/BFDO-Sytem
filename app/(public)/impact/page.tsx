@@ -7,6 +7,7 @@ export default function ProjectsPage() {
   return (
     <>
       <PageHero
+        image="/images/site/community-development.jpg"
         eyebrow="Projects and impact"
         title="Our work in practice"
         intro="Active and completed projects, with their objectives, locations, approved photographs and the outcomes they achieved."

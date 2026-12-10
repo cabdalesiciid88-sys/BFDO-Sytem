@@ -9,7 +9,7 @@ type InquiryType = (typeof INQUIRY_TYPE_VALUES)[number];
 
 const inputClass =
   "w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-base text-ink placeholder:text-ink/40 outline-none transition focus:border-brand-deep focus:ring-4 focus:ring-brand-deep/15 disabled:opacity-60";
-const labelClass = "mb-1.5 block text-sm font-medium text-ink";
+const labelClass = "mb-1.5 block text-sm font-semibold text-ink";
 
 export function InquiryForm({
   defaultType = "GENERAL",
@@ -30,7 +30,7 @@ export function InquiryForm({
     return (
       <div role="status" className="rounded-3xl border border-brand/40 bg-white p-8 text-center">
         <CheckCircle2 className="mx-auto mb-3 size-10 text-brand-deep" />
-        <h3 className="text-xl font-semibold text-ink">Thank you, your message has been sent.</h3>
+        <h3 className="text-xl font-bold text-ink">Thank you, your message has been sent.</h3>
         <p className="mt-2 text-ink/70">A member of the BFDO team will review it and get back to you.</p>
       </div>
     );
@@ -126,7 +126,7 @@ export function InquiryForm({
         <button
           type="submit"
           disabled={isPending}
-          className="rounded-full bg-brand-deep px-7 py-3 font-semibold text-white shadow-sm transition-colors hover:bg-brand-deep/90 disabled:opacity-60"
+          className="rounded-full bg-brand-deep px-7 py-3 font-bold text-white shadow-sm transition-colors hover:bg-brand-deep/90 disabled:opacity-60"
         >
           {isPending ? "Sending…" : submitLabel}
         </button>

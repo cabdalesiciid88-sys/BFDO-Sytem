@@ -7,6 +7,7 @@ export default function PublicationsPage() {
   return (
     <>
       <PageHero
+        image="/images/site/leadership-development.jpg"
         eyebrow="Reports and publications"
         title="Reports, research and publications"
         intro="Approved annual reports, impact reports, research and other publications from BFDO."

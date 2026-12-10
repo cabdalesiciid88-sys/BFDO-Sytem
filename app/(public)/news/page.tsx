@@ -7,6 +7,7 @@ export default function NewsPage() {
   return (
     <>
       <PageHero
+        image="/images/site/health-2.jpg"
         eyebrow="News and stories"
         title="Updates from BFDO"
         intro="News, announcements, activity and event reports, and stories of change from the communities we work with."

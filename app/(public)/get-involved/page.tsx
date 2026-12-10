@@ -11,6 +11,7 @@ export const metadata = {
 const WAYS = [
   {
     id: "volunteer",
+    image: "/images/site/get-involved.jpg",
     icon: HeartHandshake,
     title: "Become a volunteer",
     color: "bg-brand/10 text-brand-deep",
@@ -19,6 +20,7 @@ const WAYS = [
   },
   {
     id: "partner",
+    image: "/images/site/leadership-development.jpg",
     icon: Handshake,
     title: "Partner with BFDO",
     color: "bg-brand-deep/10 text-brand-deep",
@@ -27,6 +29,7 @@ const WAYS = [
   },
   {
     id: "collaborate",
+    image: "/images/site/education.jpg",
     icon: Lightbulb,
     title: "Collaborate with us",
     color: "bg-brand-deep/10 text-brand-deep",
@@ -48,6 +51,7 @@ export default async function GetInvolvedPage({
   return (
     <>
       <PageHero
+        image="/images/site/get-involved.jpg"
         eyebrow="Get involved"
         title="Help build brighter futures"
         intro="Volunteer, partner or collaborate: choose the way that suits you and send us a short message. Every submission is reviewed by our team."
@@ -55,11 +59,16 @@ export default async function GetInvolvedPage({
       <Section>
         <div className="grid gap-5 md:grid-cols-3">
           {WAYS.map(({ icon: Icon, ...w }) => (
-            <article key={w.id} id={w.id} className="scroll-mt-28 rounded-3xl border border-white/80 bg-white/75 shadow-[0_18px_40px_-20px_oklch(0.45_0.08_250)/0.3)] backdrop-blur-xl p-7">
+            <article key={w.id} id={w.id} className="scroll-mt-28 overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-[0_18px_40px_-20px_oklch(0.27_0.06_255/0.3)]">
+              <div className="relative h-44">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={w.image} alt="" loading="lazy" className="absolute inset-0 size-full object-cover" />
+              </div>
+              <div className="p-7">
               <span className={`mb-5 flex size-12 items-center justify-center rounded-2xl ${w.color}`}>
                 <Icon className="size-6" />
               </span>
-              <h2 className="text-xl font-semibold text-ink">{w.title}</h2>
+              <h2 className="text-xl font-bold text-ink">{w.title}</h2>
               <p className="mt-2 leading-relaxed text-ink/70">{w.text}</p>
               <ul className="mt-4 space-y-1.5 text-sm text-ink/80">
                 {w.points.map((p) => (
@@ -69,6 +78,7 @@ export default async function GetInvolvedPage({
                   </li>
                 ))}
               </ul>
+              </div>
             </article>
           ))}
         </div>

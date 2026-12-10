@@ -51,6 +51,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Don't advertise the framework in responses.
   poweredByHeader: false,
+  // Dev only: lets the app be opened at http://127.0.0.1:3000 as well as
+  // localhost (handy for viewing pages signed out). No effect in production.
+  allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     rules: {
       "*.css": {
