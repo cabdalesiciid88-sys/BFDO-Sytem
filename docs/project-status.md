@@ -351,6 +351,39 @@ proxy to "the spec" inside this repo):
   are genuinely external dependencies no amount of further local work
   resolves.
 
+## Platform upgrade (Dec 2026): public website, CRM, member portal
+
+Second round of work, extending (not rebuilding) the system above. Stack
+decision re-confirmed by the user on 2026-12-10: **keep MySQL + Hostinger
+disk storage**. Email/SMTP deferred. Testing is done against the
+temporary-domain Hostinger database (user-approved), with a manual backup
+taken first.
+
+Planned phases: 2 people management · 3 member portal · 4 roles/permissions
+& teams · 5 CRM · 6 public website · 7 CMS & applications · 8 media · 9
+notifications & hardening.
+
+### Phase 2: Unified people management (code complete, awaiting DB test)
+
+- [x] One identity per person: `users` extended with category, position,
+      supervisor, location, joining date, archived status. New tables:
+      `member_profiles`, `member_history`, `positions`, `id_sequences`.
+- [x] Permanent BFDO IDs (`BFDO-001` format, user-chosen), allocated
+      in-transaction from `id_sequences`; UNIQUE in DB; never reused.
+      All user creation goes through `lib/members/create-member.ts`.
+- [x] Migration `20261210120000_unified_members` backfills IDs for existing
+      users (oldest first) before making the columns NOT NULL.
+- [x] Members directory (`/team`, nav label "Members"): search by
+      name/email/BFDO ID, filters, pagination; profile page with projects,
+      supervisees, history; suspend/archive/reactivate with confirmation.
+- [x] Organization structure page (`/organization`): departments and
+      positions.
+- [x] BFDO logo (cropped from a screenshot; replace with the original file
+      when available) in sidebar, login and public header.
+- [x] lint, tsc, `next build` pass; pure unit tests pass.
+- [ ] Apply migration to the Hostinger DB, run DB tests
+      (`tests/members/member-identity.test.ts`), browser-verify.
+
 ## Local development database
 
 A dedicated MySQL container for this project runs in Docker:

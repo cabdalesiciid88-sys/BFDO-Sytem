@@ -8,3 +8,16 @@
 import { config } from "dotenv";
 
 config({ path: ".env.test", override: true });
+
+// Same hard stop as tests/setup.ts: the E2E seed writes accounts, so never
+// let it run against a database whose name doesn't say it's for testing.
+const e2eDatabase = (() => {
+  try {
+    return new URL(process.env.DATABASE_URL ?? "").pathname.slice(1);
+  } catch {
+    return "";
+  }
+})();
+if (!/test/i.test(e2eDatabase)) {
+  throw new Error(`Refusing to run E2E tests against non-test database "${e2eDatabase || "(none)"}".`);
+}

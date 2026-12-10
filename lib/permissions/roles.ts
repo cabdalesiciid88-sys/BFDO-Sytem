@@ -83,3 +83,13 @@ export const CAN_VIEW_REPORTS: ReadonlySet<Role> = new Set([
 ]);
 
 export const CAN_MANAGE_SETTINGS: ReadonlySet<Role> = new Set(["SYSTEM_ADMIN"]);
+
+/** Read and handle messages submitted through the public website (contact
+ *  and get-involved forms). They contain visitors' personal details, so
+ *  this excludes PROJECT_MANAGER and TEAM_MEMBER. Coordinators review
+ *  volunteer interest, per the platform brief. */
+export const CAN_MANAGE_INQUIRIES: ReadonlySet<Role> = new Set([
+  "SYSTEM_ADMIN",
+  "LEADERSHIP",
+  "COORDINATOR",
+]);

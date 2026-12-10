@@ -11,6 +11,7 @@ import { prisma } from "@/lib/db/client";
  * depending on leftover rows from a previous test or run.
  */
 export async function resetTestDatabase(): Promise<void> {
+  await prisma.inquiry.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.notification.deleteMany();
   await prisma.mediaApproval.deleteMany();
@@ -30,6 +31,11 @@ export async function resetTestDatabase(): Promise<void> {
   await prisma.passwordResetToken.deleteMany();
   await prisma.session.deleteMany();
   await prisma.orgSettings.deleteMany();
+  await prisma.memberHistory.deleteMany();
+  await prisma.memberProfile.deleteMany();
+  await prisma.user.updateMany({ data: { supervisorId: null } });
   await prisma.user.deleteMany();
+  await prisma.position.deleteMany();
+  await prisma.idSequence.deleteMany();
   await prisma.department.deleteMany();
 }

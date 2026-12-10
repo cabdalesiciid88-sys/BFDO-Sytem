@@ -10,6 +10,7 @@
 import "dotenv/config";
 import { prisma } from "../lib/db/client";
 import { hashPassword, PASSWORD_MIN_LENGTH } from "../lib/auth/password";
+import { createMember } from "../lib/members/create-member";
 
 async function main() {
   const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
@@ -37,17 +38,15 @@ async function main() {
 
   const passwordHash = await hashPassword(password);
 
-  const admin = await prisma.user.create({
-    data: {
+  const admin = await createMember({
       email,
       passwordHash,
       fullName: "System Administrator",
       role: "SYSTEM_ADMIN",
       status: "ACTIVE",
-    },
-  });
+    });
 
-  console.log(`Created System Administrator ${admin.email} (id: ${admin.id}).`);
+  console.log(`Created System Administrator ${admin.email} (${admin.bfdoId}).`);
   console.log("Sign in, then update the display name and consider rotating the password from the account settings once that page ships.");
 }
 

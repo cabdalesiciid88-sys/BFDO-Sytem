@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "create-admin": "tsx scripts/create-admin.ts",
     "backup": "tsx scripts/backup.ts",
-    "restore": "tsx scripts/restore.ts"
+    "restore": "tsx scripts/restore.ts",
+    "reset-password": "tsx scripts/reset-password.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -29,7 +30,7 @@
     "file-type": "^22.1.1",
     "jimp": "^1.6.1",
     "lucide-react": "^1.55.0",
-    "next": "16.4.0",
+    "next": "^16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -51,7 +52,7 @@
     "@types/react-dom": "^19",
     "dotenv": "^18.0.7",
     "eslint": "^9",
-    "eslint-config-next": "16.4.0",
+    "eslint-config-next": "^16.4.6",
     "prisma": "7.10.0",
     "shadcn": "^4.21.4",
     "tailwindcss": "^4",

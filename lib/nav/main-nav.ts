@@ -1,5 +1,6 @@
 import type { Role } from "@prisma/client";
 import {
+  CAN_MANAGE_INQUIRIES,
   CAN_MANAGE_SETTINGS,
   CAN_MANAGE_USERS,
   CAN_REVIEW_PUBLIC_MEDIA,
@@ -9,11 +10,13 @@ import {
 import {
   Archive,
   BadgeCheck,
+  Building2,
   CalendarClock,
   CheckSquare,
   FileText,
   FolderKanban,
   Gavel,
+  Inbox,
   LayoutDashboard,
   ScrollText,
   Settings,
@@ -50,8 +53,15 @@ export const MAIN_NAV: NavItem[] = [
     icon: BadgeCheck,
     allowedRoles: CAN_REVIEW_PUBLIC_MEDIA,
   },
+  { label: "Inquiries", href: "/inquiries", icon: Inbox, allowedRoles: CAN_MANAGE_INQUIRIES },
   { label: "Reports", href: "/reports", icon: FileText, allowedRoles: CAN_VIEW_REPORTS },
-  { label: "Team", href: "/team", icon: UserCog, allowedRoles: CAN_MANAGE_USERS },
+  { label: "Members", href: "/team", icon: UserCog, allowedRoles: CAN_MANAGE_USERS },
+  {
+    label: "Organization",
+    href: "/organization",
+    icon: Building2,
+    allowedRoles: CAN_MANAGE_USERS,
+  },
   { label: "Audit Logs", href: "/audit", icon: ScrollText, allowedRoles: CAN_VIEW_AUDIT_LOGS },
   { label: "Settings", href: "/settings", icon: Settings, allowedRoles: CAN_MANAGE_SETTINGS },
 ];
